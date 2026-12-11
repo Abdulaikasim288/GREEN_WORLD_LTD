@@ -55,7 +55,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-r
     <button onclick="show('expenses',this)">💰 Expenses</button>
     <button onclick="show('reports',this)">📄 Reports</button>
   </div>
-  <p style="font-size:11px;color:#a8c5b5;margin-top:20px;text-align:center">THE UNLIMITED ENERGY...<br>Data saves automatically</p>
+  <p style="font-size:11px;color:#a8c5b5;margin-top:20px;text-align:center">THE UNLIMITED ENERGY...<br>Data saves automatically to Firebase</p>
 </div>
 
 <div class="main">
@@ -88,7 +88,22 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-r
   <div id="reports" class="hidden"><div class="box"><h3>Reports - <span id="reportDate"></span></h3><p id="reportText"></p><button class="btn" onclick="window.print()">Print Report</button></div></div>
 </div>
 
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCNnTrPMA8FjajbUexAFScecSUIK10oxSs",
+  authDomain: "municipal-hospital-2ae0c.firebaseapp.com",
+  databaseURL: "https://municipal-hospital-2ae0c-default-rtdb.firebaseio.com",
+  projectId: "municipal-hospital-2ae0c",
+  storageBucket: "municipal-hospital-2ae0c.firebasestorage.app",
+  messagingSenderId: "462310307680",
+  appId: "1:462310307680:web:f3122400063e17ec3c9005"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
 // AUTOMATIC DATE - changes every day by itself
 let today = new Date();
 let todayStr = today.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
@@ -100,21 +115,50 @@ document.getElementById('todayDateTable').innerText = todayStr;
 document.getElementById('reportDate').innerText = todayStr;
 document.querySelectorAll('.saleDate').forEach(e=>e.innerText=todayStr);
 
-// SAVING SYSTEM - localStorage
-let employees = JSON.parse(localStorage.getItem('gw_employees')||'[{"name":"Abdul","role":"Attendant","phone":"024 123 4567","status":"Active","date":"'+todayShort+'"}]');
-let customers = JSON.parse(localStorage.getItem('gw_customers')||'[{"name":"Ama Serwaa","phone":"055 111 2222","date":"'+todayShort+'"}]');
-let sales = JSON.parse(localStorage.getItem('gw_sales')||'[{"id":"GW-001","customer":"Abdul","fuel":"Petrol","litres":50,"amount":650,"date":"'+todayShort+'"}]');
-let deliveries = JSON.parse(localStorage.getItem('gw_deliveries')||'[{"name":"TOR Delivery","litres":5000,"date":"'+todayShort+'"}]');
-let expenses = JSON.parse(localStorage.getItem('gw_expenses')||'[{"name":"Maintenance","amount":1200,"date":"'+todayShort+'"}]');
-let stocks = JSON.parse(localStorage.getItem('gw_stocks')||'[{"fuel":"Petrol","litres":10250},{"fuel":"Diesel","litres":8200}]');
-function saveAll(){localStorage.setItem('gw_employees',JSON.stringify(employees));localStorage.setItem('gw_customers',JSON.stringify(customers));localStorage.setItem('gw_sales',JSON.stringify(sales));localStorage.setItem('gw_deliveries',JSON.stringify(deliveries));localStorage.setItem('gw_expenses',JSON.stringify(expenses));localStorage.setItem('gw_stocks',JSON.stringify(stocks));renderAll();}
+// CLEAN START - NO DEMO DATA. All data comes from Firebase only.
+let employees = [];
+let customers = [];
+let sales = [];
+let deliveries = [];
+let expenses = [];
+let stocks = [];
+let firebaseReady = false;
+
+// Listen to Firebase - when data changes anywhere, update screen automatically
+db.ref('greenworld').on('value', (snapshot) => {
+  const data = snapshot.val() || {};
+  employees = data.employees || [];
+  customers = data.customers || [];
+  sales = data.sales || [];
+  deliveries = data.deliveries || [];
+  expenses = data.expenses || [];
+  stocks = data.stocks || [];
+  firebaseReady = true;
+  renderAll();
+}, (error) => {
+  console.log('Firebase error:', error);
+  renderAll();
+});
+
+function saveAll(){
+  // Save EVERYTHING to Firebase - this is what makes data stay forever
+  db.ref('greenworld').set({
+    employees: employees,
+    customers: customers,
+    sales: sales,
+    deliveries: deliveries,
+    expenses: expenses,
+    stocks: stocks
+  });
+  renderAll();
+}
 function show(id,btn){['dashboard','sales','stocks','deliveries','employees','customers','expenses','reports'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
-function addEmployee(){if(!empName.value)return alert('Enter name');employees.push({name:empName.value,phone:empPhone.value,role:empRole.value,status:empStatus.value,date:todayShort});empName.value=empPhone.value=empRole.value='';saveAll();alert('Employee Saved on '+todayStr);}
-function addCustomer(){if(!cusName.value)return alert('Enter name');customers.push({name:cusName.value,phone:cusPhone.value,date:todayShort});cusName.value=cusPhone.value='';saveAll();alert('Customer Saved!');}
-function addSale(){if(!saleCus.value)return alert('Enter name');sales.unshift({id:'GW-'+String(100+sales.length+1),customer:saleCus.value,fuel:saleFuel.value,litres:saleLitres.value,amount:saleAmount.value,date:todayShort});saleCus.value=saleLitres.value=saleAmount.value='';saveAll();alert('Sale Saved!');}
-function addDelivery(){deliveries.push({name:delName.value,litres:delLitres.value,date:todayShort});delName.value=delLitres.value='';saveAll();alert('Delivery Saved!');}
-function addExpense(){expenses.push({name:expName.value,amount:Number(expAmount.value),date:todayShort});expName.value=expAmount.value='';saveAll();alert('Expense Saved!');}
-function addStock(){let f=stocks.find(s=>s.fuel===stockFuel.value);if(f)f.litres=Number(stockLitres.value);else stocks.push({fuel:stockFuel.value,litres:Number(stockLitres.value)});saveAll();alert('Stock Saved!');}
+function addEmployee(){if(!empName.value)return alert('Enter name');employees.push({name:empName.value,phone:empPhone.value,role:empRole.value,status:empStatus.value,date:todayShort});empName.value=empPhone.value=empRole.value='';saveAll();alert('Employee Saved to Firebase on '+todayStr);}
+function addCustomer(){if(!cusName.value)return alert('Enter name');customers.push({name:cusName.value,phone:cusPhone.value,date:todayShort});cusName.value=cusPhone.value='';saveAll();alert('Customer Saved to Firebase!');}
+function addSale(){if(!saleCus.value)return alert('Enter name');sales.unshift({id:'GW-'+String(100+sales.length+1),customer:saleCus.value,fuel:saleFuel.value,litres:saleLitres.value,amount:saleAmount.value,date:todayShort});saleCus.value=saleLitres.value=saleAmount.value='';saveAll();alert('Sale Saved to Firebase!');}
+function addDelivery(){deliveries.push({name:delName.value,litres:delLitres.value,date:todayShort});delName.value=delLitres.value='';saveAll();alert('Delivery Saved to Firebase!');}
+function addExpense(){expenses.push({name:expName.value,amount:Number(expAmount.value),date:todayShort});expName.value=expAmount.value='';saveAll();alert('Expense Saved to Firebase!');}
+function addStock(){let f=stocks.find(s=>s.fuel===stockFuel.value);if(f)f.litres=Number(stockLitres.value);else stocks.push({fuel:stockFuel.value,litres:Number(stockLitres.value)});saveAll();alert('Stock Saved to Firebase!');}
 function del(arr,i){arr.splice(i,1);saveAll();}
 function renderEmployees(filter=''){empTable.innerHTML=employees.filter(e=>e.name.toLowerCase().includes(filter.toLowerCase())).map((e,i)=>`<tr><td>${e.name}</td><td>${e.role}</td><td>${e.phone}</td><td>${e.date||todayShort}</td><td><span class="badge">${e.status}</span></td><td><button onclick="del(employees,${i})">Delete</button></td></tr>`).join('')||'<tr><td colspan=6>No employees</td></tr>';empPreview.innerHTML=employees.slice(0,5).map(e=>`<tr><td>${e.name}</td><td>${e.role}</td><td>${e.phone}</td><td><span class="badge">${e.status}</span></td></tr>`).join('');}
 function renderAll(){let ts=sales.reduce((a,b)=>a+Number(b.amount||0),0);let tst=stocks.reduce((a,b)=>a+Number(b.litres||0),0);let te=expenses.reduce((a,b)=>a+Number(b.amount||0),0);document.getElementById('totalSales').innerText='GH₵ '+ts.toLocaleString();document.getElementById('totalStock').innerText=tst.toLocaleString()+' L';document.getElementById('totalEmp').innerText=employees.length;document.getElementById('totalDel').innerText=deliveries.length;document.getElementById('reportText').innerText=`Date: ${todayStr} | Total Sales: GH₵ ${ts} | Total Expenses: GH₵ ${te} | Employees: ${employees.length} | Stock: ${tst} L | THE UNLIMITED ENERGY...`;salesTable.innerHTML=sales.slice(0,5).map(s=>`<tr><td>${s.id}</td><td>${s.date||todayShort}</td><td>${s.fuel}</td><td>${s.litres} L</td><td>GH₵ ${s.amount}</td><td>${s.customer}</td></tr>`).join('');salesFull.innerHTML=sales.map((s,i)=>`<tr><td>${s.id}</td><td>${s.date||todayShort}</td><td>${s.customer}</td><td>${s.fuel}</td><td>${s.litres}</td><td>GH₵ ${s.amount}</td><td><button onclick="del(sales,${i})">Delete</button></td></tr>`).join('');cusTable.innerHTML=customers.map((c,i)=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.date||todayShort}</td><td><button onclick="del(customers,${i})">Delete</button></td></tr>`).join('');delTable.innerHTML=deliveries.map((d,i)=>`<tr><td>${d.name}</td><td>${d.litres} L</td><td>${d.date||todayShort}</td><td><button onclick="del(deliveries,${i})">Delete</button></td></tr>`).join('');expTable.innerHTML=expenses.map((e,i)=>`<tr><td>${e.name}</td><td>GH₵ ${e.amount}</td><td>${e.date||todayShort}</td><td><button onclick="del(expenses,${i})">Delete</button></td></tr>`).join('');stockTable.innerHTML=stocks.map((s,i)=>`<tr><td>${s.fuel}</td><td>${s.litres} L</td><td><button onclick="del(stocks,${i})">Delete</button></td></tr>`).join('');renderEmployees();}
