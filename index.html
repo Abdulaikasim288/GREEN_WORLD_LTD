@@ -43,7 +43,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-r
 <div class="sidebar">
   <div class="logo-box">
   <img src="WhatsApp Image 2026-11-23 at 2.57.49 PM.jpeg" alt="Greenworld Oil Logo" style="width:120px">
-    <h2>GREEN WORLD</h2><p>COMPANY LIMITED</p><br><small>THE UNLIMITED ENERGY...</small>
+    <h2>GREEN WORLD</h2><p>COMPANY LIMITED</p><br><small>⛽ THE UNLIMITED ENERGY... ⛽</small>
   </div>
   <div class="nav">
     <button class="active" onclick="show('dashboard',this)">📊 Dashboard</button>
@@ -55,14 +55,15 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-r
     <button onclick="show('expenses',this)">💰 Expenses</button>
     <button onclick="show('reports',this)">📄 Reports</button>
   </div>
-  <p style="font-size:11px;color:#a8c5b5;margin-top:20px;text-align:center">THE UNLIMITED ENERGY...<br>Data saves automatically to Firebase</p>
+  <p style="font-size:12px;color:#f2c14e;margin-top:20px;text-align:center;font-weight:bold;letter-spacing:1px">⛽ THE UNLIMITED ENERGY... ⛽</p>
+  <p style="font-size:11px;color:#a8c5b5;margin-top:6px;text-align:center">🛢️ Green World • Fuel • Energy 🛢️</p>
 </div>
 
 <div class="main">
   <div class="topbar"><div><h1>Management Dashboard</h1><p>Welcome back, Abdulai Kasim • <span id="todayDateTop"></span></p></div><div class="date-badge" id="todayDateBadge">Loading date...</div></div>
 
   <div id="dashboard">
-    <div class="welcome"><h2>Welcome to Green World Company Limited</h2><p>Fuel Station Management System • <span id="todayDateWelcome"></span></p><b>THE UNLIMITED ENERGY...</b></div>
+    <div class="welcome"><h2>Welcome to Green World Company Limited</h2><p>Fuel Station Management System • <span id="todayDateWelcome"></span></p><b>⛽ THE UNLIMITED ENERGY... ⛽</b></div>
     <div class="cards">
       <div class="card"><small>Today's Sales <span>💰</span></small><h2 id="totalSales">GH₵ 0</h2></div>
       <div class="card"><small>Fuel Stock <span>⛽</span></small><h2 id="totalStock">0 L</h2></div>
@@ -141,7 +142,6 @@ db.ref('greenworld').on('value', (snapshot) => {
 });
 
 function saveAll(){
-  // Save EVERYTHING to Firebase - this is what makes data stay forever
   db.ref('greenworld').set({
     employees: employees,
     customers: customers,
@@ -161,7 +161,7 @@ function addExpense(){expenses.push({name:expName.value,amount:Number(expAmount.
 function addStock(){let f=stocks.find(s=>s.fuel===stockFuel.value);if(f)f.litres=Number(stockLitres.value);else stocks.push({fuel:stockFuel.value,litres:Number(stockLitres.value)});saveAll();alert('Stock Saved to Firebase!');}
 function del(arr,i){arr.splice(i,1);saveAll();}
 function renderEmployees(filter=''){empTable.innerHTML=employees.filter(e=>e.name.toLowerCase().includes(filter.toLowerCase())).map((e,i)=>`<tr><td>${e.name}</td><td>${e.role}</td><td>${e.phone}</td><td>${e.date||todayShort}</td><td><span class="badge">${e.status}</span></td><td><button onclick="del(employees,${i})">Delete</button></td></tr>`).join('')||'<tr><td colspan=6>No employees</td></tr>';empPreview.innerHTML=employees.slice(0,5).map(e=>`<tr><td>${e.name}</td><td>${e.role}</td><td>${e.phone}</td><td><span class="badge">${e.status}</span></td></tr>`).join('');}
-function renderAll(){let ts=sales.reduce((a,b)=>a+Number(b.amount||0),0);let tst=stocks.reduce((a,b)=>a+Number(b.litres||0),0);let te=expenses.reduce((a,b)=>a+Number(b.amount||0),0);document.getElementById('totalSales').innerText='GH₵ '+ts.toLocaleString();document.getElementById('totalStock').innerText=tst.toLocaleString()+' L';document.getElementById('totalEmp').innerText=employees.length;document.getElementById('totalDel').innerText=deliveries.length;document.getElementById('reportText').innerText=`Date: ${todayStr} | Total Sales: GH₵ ${ts} | Total Expenses: GH₵ ${te} | Employees: ${employees.length} | Stock: ${tst} L | THE UNLIMITED ENERGY...`;salesTable.innerHTML=sales.slice(0,5).map(s=>`<tr><td>${s.id}</td><td>${s.date||todayShort}</td><td>${s.fuel}</td><td>${s.litres} L</td><td>GH₵ ${s.amount}</td><td>${s.customer}</td></tr>`).join('');salesFull.innerHTML=sales.map((s,i)=>`<tr><td>${s.id}</td><td>${s.date||todayShort}</td><td>${s.customer}</td><td>${s.fuel}</td><td>${s.litres}</td><td>GH₵ ${s.amount}</td><td><button onclick="del(sales,${i})">Delete</button></td></tr>`).join('');cusTable.innerHTML=customers.map((c,i)=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.date||todayShort}</td><td><button onclick="del(customers,${i})">Delete</button></td></tr>`).join('');delTable.innerHTML=deliveries.map((d,i)=>`<tr><td>${d.name}</td><td>${d.litres} L</td><td>${d.date||todayShort}</td><td><button onclick="del(deliveries,${i})">Delete</button></td></tr>`).join('');expTable.innerHTML=expenses.map((e,i)=>`<tr><td>${e.name}</td><td>GH₵ ${e.amount}</td><td>${e.date||todayShort}</td><td><button onclick="del(expenses,${i})">Delete</button></td></tr>`).join('');stockTable.innerHTML=stocks.map((s,i)=>`<tr><td>${s.fuel}</td><td>${s.litres} L</td><td><button onclick="del(stocks,${i})">Delete</button></td></tr>`).join('');renderEmployees();}
+function renderAll(){let ts=sales.reduce((a,b)=>a+Number(b.amount||0),0);let tst=stocks.reduce((a,b)=>a+Number(b.litres||0),0);let te=expenses.reduce((a,b)=>a+Number(b.amount||0),0);document.getElementById('totalSales').innerText='GH₵ '+ts.toLocaleString();document.getElementById('totalStock').innerText=tst.toLocaleString()+' L';document.getElementById('totalEmp').innerText=employees.length;document.getElementById('totalDel').innerText=deliveries.length;document.getElementById('reportText').innerText=`Date: ${todayStr} | Total Sales: GH₵ ${ts} | Total Expenses: GH₵ ${te} | Employees: ${employees.length} | Stock: ${tst} L | ⛽ THE UNLIMITED ENERGY... ⛽`;salesTable.innerHTML=sales.slice(0,5).map(s=>`<tr><td>${s.id}</td><td>${s.date||todayShort}</td><td>${s.fuel}</td><td>${s.litres} L</td><td>GH₵ ${s.amount}</td><td>${s.customer}</td></tr>`).join('');salesFull.innerHTML=sales.map((s,i)=>`<tr><td>${s.id}</td><td>${s.date||todayShort}</td><td>${s.customer}</td><td>${s.fuel}</td><td>${s.litres}</td><td>GH₵ ${s.amount}</td><td><button onclick="del(sales,${i})">Delete</button></td></tr>`).join('');cusTable.innerHTML=customers.map((c,i)=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.date||todayShort}</td><td><button onclick="del(customers,${i})">Delete</button></td></tr>`).join('');delTable.innerHTML=deliveries.map((d,i)=>`<tr><td>${d.name}</td><td>${d.litres} L</td><td>${d.date||todayShort}</td><td><button onclick="del(deliveries,${i})">Delete</button></td></tr>`).join('');expTable.innerHTML=expenses.map((e,i)=>`<tr><td>${e.name}</td><td>GH₵ ${e.amount}</td><td>${e.date||todayShort}</td><td><button onclick="del(expenses,${i})">Delete</button></td></tr>`).join('');stockTable.innerHTML=stocks.map((s,i)=>`<tr><td>${s.fuel}</td><td>${s.litres} L</td><td><button onclick="del(stocks,${i})">Delete</button></td></tr>`).join('');renderEmployees();}
 function globalSearch(){let q=document.getElementById('globalSearch')?.value?.toLowerCase()||'';if(employees.some(e=>e.name.toLowerCase().includes(q))){show('employees');renderEmployees(q);}}
 renderAll();
 </script>
